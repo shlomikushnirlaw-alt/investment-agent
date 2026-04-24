@@ -1,0 +1,36 @@
+{
+  "name": "סוכן השקעות AI",
+  "short_name": "השקעות AI",
+  "description": "סוכן AI לניתוח שוק ישראלי ואמריקאי - Plus500",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060d1f",
+  "theme_color": "#060d1f",
+  "orientation": "portrait",
+  "lang": "he",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "productivity"],
+  "shortcuts": [
+    {
+      "name": "ניתוח השקעות",
+      "short_name": "ניתוח",
+      "description": "הפעל ניתוח השקעות מיידי",
+      "url": "/?action=invest",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

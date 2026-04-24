@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060d1f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="סוכן השקעות" />
+  <meta name="description" content="סוכן AI לניתוח שוק ישראלי ואמריקאי" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <title>סוכן השקעות AI</title>
+  <style>
+    :root {
+      --bg: #060d1f;
+      --bg2: #0a1628;
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --gold: #f0c040;
+      --gold2: #ff8c00;
+      --blue: #7ecfff;
+      --green: #6dc87a;
+      --red: #ff6b6b;
+      --text: #e8f0fe;
+      --muted: #6a8caa;
+      --muted2: #4a6a8a;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { height:100%; overflow:hidden; background:var(--bg); }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, #0d2248 0%, #1a3a6e 100%);
+      border-bottom: 1px solid rgba(240,192,64,0.25);
+      padding: 14px 20px 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-left { display:flex; align-items:center; gap:10px; }
+    .logo-circle {
+      width:40px; height:40px; border-radius:50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      display:flex; align-items:center; justify-content:center;
+      font-size:20px;
+      box-shadow: 0 0 16px rgba(240,192,64,0.35);
+      flex-shrink:0;
+    }
+    .header-title { font-size:17px; font-weight:900; color:var(--gold); letter-spacing:.5px; }
+    .header-sub { font-size:11px; color:var(--muted); margin-top:1px; }
+    .header-time { text-align:left; font-size:11px; color:var(--muted); line-height:1.6; }
+    .header-time span { color:#adc8e8; font-weight:600; }
+
+    /* ── TABS ── */
+    .tabs {
+      display:flex;
+      background: #080f20;
+      border-bottom: 1px solid var(--border);
+      flex-shrink:0;
+    }
+    .tab {
+      flex:1; padding:10px 4px;
+      text-align:center; font-size:11px;
+      color:var(--muted2); border:none;
+      background:transparent; cursor:pointer;
+      border-bottom:2px solid transparent;
+      transition:all .2s; font-family:inherit;
+      font-weight:600;
+    }
+    .tab.active { color:var(--gold); border-bottom-color:var(--gold); background:rgba(240,192,64,0.06); }
+    .tab-icon { font-size:16px; display:block; margin-bottom:2px; }
+
+    /* ── SCROLL AREA ── */
+    .content {
+      flex:1; overflow-y:auto; overflow-x:hidden;
+      padding:16px;
+      -webkit-overflow-scrolling:touch;
+    }
+    .pane { display:none; }
+    .pane.active { display:block; }
+
+    /* ── CARDS ── */
+    .card {
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:16px;
+      margin-bottom:12px;
+    }
+    .card-gold { background:rgba(240,192,64,0.06); border-color:rgba(240,192,64,0.2); }
+    .card-blue { background:rgba(126,207,255,0.05); border-color:rgba(126,207,255,0.15); }
+    .card-green { background:rgba(109,200,122,0.05); border-color:rgba(109,200,122,0.2); }
+
+    .card-label { font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; margin-bottom:8px; }
+    .card-label.gold { color:var(--gold); }
+    .card-label.blue { color:var(--blue); }
+    .card-label.green { color:var(--green); }
+
+    /* ── MAIN BUTTON ── */
+    .btn-main {
+      width:100%; padding:15px;
+      background:linear-gradient(135deg, var(--gold), var(--gold2));
+      color:#000; border:none; border-radius:12px;
+      font-size:16px; font-weight:900;
+      font-family:inherit; cursor:pointer;
+      box-shadow:0 4px 24px rgba(240,192,64,0.3);
+      transition:all .15s; letter-spacing:.3px;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .btn-main:active { transform:scale(.97); box-shadow:0 2px 12px rgba(240,192,64,0.2); }
+    .btn-main:disabled { background:#1a2a3a; color:#3a5a7a; box-shadow:none; cursor:not-allowed; transform:none; }
+    .btn-secondary {
+      flex:1; padding:11px 8px;
+      border:1px solid var(--border);
+      background:var(--card); color:var(--muted);
+      border-radius:10px; font-size:13px;
+      font-family:inherit; cursor:pointer;
+      transition:all .15s; font-weight:600;
+    }
+    .btn-secondary:active { background:rgba(255,255,255,0.08); }
+    .btn-row { display:flex; gap:8px; }
+
+    /* ── STATUS GRID ── */
+    .stat-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
+    .stat-card {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:12px; padding:12px 8px; text-align:center;
+    }
+    .stat-icon { font-size:22px; }
+    .stat-name { font-size:10px; color:var(--muted); margin-top:3px; }
+    .stat-val { font-size:12px; font-weight:700; color:#c8deff; margin-top:2px; }
+
+    /* ── LOADING ── */
+    .loading-wrap { text-align:center; padding:40px 16px; }
+    .spinner {
+      width:52px; height:52px; margin:0 auto 16px;
+      border:3px solid rgba(240,192,64,0.15);
+      border-top-color:var(--gold);
+      border-radius:50%;
+      animation:spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .loading-title { color:var(--gold); font-size:17px; font-weight:700; }
+    .loading-sub { color:var(--muted); font-size:13px; margin-top:6px; }
+    .loading-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:14px; }
+    .chip {
+      padding:4px 10px; border-radius:20px;
+      background:rgba(240,192,64,0.08);
+      border:1px solid rgba(240,192,64,0.2);
+      color:var(--gold); font-size:11px; font-weight:600;
+      animation:pulse 2s ease-in-out infinite;
+    }
+    .chip:nth-child(2) { animation-delay:.3s; }
+    .chip:nth-child(3) { animation-delay:.6s; }
+    .chip:nth-child(4) { animation-delay:.9s; }
+    @keyframes pulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+    /* ── REPORT ── */
+    .report-header {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:12px; flex-wrap:wrap; gap:8px;
+    }
+    .report-badge {
+      padding:4px 12px; border-radius:20px;
+      font-size:12px; font-weight:700;
+    }
+    .badge-invest { background:rgba(240,192,64,0.15); color:var(--gold); border:1px solid rgba(240,192,64,0.3); }
+    .badge-general { background:rgba(109,200,122,0.15); color:var(--green); border:1px solid rgba(109,200,122,0.3); }
+    .report-time { color:var(--muted2); font-size:11px; }
+    .copy-btn {
+      padding:6px 12px; border-radius:8px;
+      background:var(--card); border:1px solid var(--border);
+      color:var(--muted); font-size:12px; cursor:pointer;
+      font-family:inherit;
+    }
+    .report-body {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:14px; padding:16px;
+      font-size:14px; line-height:1.8;
+    }
+    .report-body h2 {
+      color:var(--gold); font-size:16px;
+      margin:20px 0 6px; border-bottom:1px solid rgba(240,192,64,0.15);
+      padding-bottom:4px;
+    }
+    .report-body h2:first-child { margin-top:0; }
+    .report-body h3 { color:var(--blue); font-size:14px; margin:12px 0 4px; }
+    .report-body ul { padding-right:16px; color:#b8cce4; }
+    .report-body li { margin-bottom:4px; }
+    .report-body strong { color:#e8f4ff; }
+    .report-body p { color:#b8cce4; margin-bottom:6px; }
+    .report-body hr { border:none; border-top:1px solid var(--border); margin:12px 0; }
+
+    /* ── HISTORY ── */
+    .hist-item {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:12px; padding:12px 14px; margin-bottom:8px;
+    }
+    .hist-top { display:flex; justify-content:space-between; margin-bottom:4px; }
+    .hist-type { font-size:12px; font-weight:700; }
+    .hist-ts { font-size:11px; color:var(--muted2); }
+    .hist-preview { font-size:12px; color:var(--muted); line-height:1.5; }
+    .empty-state { text-align:center; padding:48px 16px; color:var(--muted2); }
+    .empty-icon { font-size:40px; margin-bottom:12px; }
+
+    /* ── SCHEDULE ── */
+    .sched-item {
+      display:flex; gap:14px; align-items:flex-start;
+      background:var(--card); border:1px solid var(--border);
+      border-radius:14px; padding:14px; margin-bottom:10px;
+    }
+    .sched-icon { font-size:28px; flex-shrink:0; }
+    .sched-day { font-weight:700; color:#c8deff; font-size:14px; margin-bottom:3px; }
+    .sched-time { color:var(--gold); font-size:12px; margin-bottom:3px; }
+    .sched-type { color:var(--muted); font-size:12px; }
+
+    /* ── INSTALL BANNER ── */
+    .install-banner {
+      background:linear-gradient(135deg, rgba(240,192,64,0.12), rgba(255,140,0,0.06));
+      border:1px solid rgba(240,192,64,0.25);
+      border-radius:14px; padding:14px; margin-bottom:12px;
+      display:none;
+    }
+    .install-banner.show { display:block; }
+    .install-btn {
+      margin-top:10px; padding:10px 16px;
+      background:var(--gold); color:#000;
+      border:none; border-radius:9px;
+      font-size:14px; font-weight:800;
+      font-family:inherit; cursor:pointer; width:100%;
+    }
+
+    /* ── ERROR ── */
+    .error-box {
+      background:rgba(255,80,80,0.08); border:1px solid rgba(255,80,80,0.25);
+      border-radius:12px; padding:14px; color:#ff8080; font-size:13px;
+      margin-bottom:12px;
+    }
+
+    /* scrollbar */
+    .content::-webkit-scrollbar { width:3px; }
+    .content::-webkit-scrollbar-thumb { background:rgba(240,192,64,0.2); border-radius:2px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo-circle">📈</div>
+    <div>
+      <div class="header-title">סוכן השקעות AI</div>
+      <div class="header-sub">Plus500 · ישראל & USA</div>
+    </div>
+  </div>
+  <div class="header-time" id="headerTime"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('dashboard')" id="tab-dashboard">
+    <span class="tab-icon">🏠</span>בקרה
+  </button>
+  <button class="tab" onclick="switchTab('report')" id="tab-report">
+    <span class="tab-icon">📊</span>דוח
+  </button>
+  <button class="tab" onclick="switchTab('history')" id="tab-history">
+    <span class="tab-icon">📜</span>היסטוריה
+  </button>
+  <button class="tab" onclick="switchTab('schedule')" id="tab-schedule">
+    <span class="tab-icon">⏰</span>לוח זמנים
+  </button>
+</div>
+
+<div class="content">
+
+  <!-- DASHBOARD -->
+  <div class="pane active" id="pane-dashboard">
+    <div class="install-banner" id="installBanner">
+      <div style="font-size:13px;font-weight:700;color:var(--gold);margin-bottom:4px;">📲 הוסף לשולחן העבודה</div>
+      <div style="font-size:12px;color:var(--muted);">התקן כאפליקציה לנייד לגישה מהירה</div>
+      <button class="install-btn" id="installBtn">⬇ התקן אפליקציה</button>
+    </div>
+
+    <div class="card card-gold">
+      <div class="card-label gold">⚡ הפעלה מהירה</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+        מצב עכשיו: <strong id="currentMode" style="color:var(--text)">–</strong>
+      </div>
+      <button class="btn-main" id="mainRunBtn" onclick="runMain()">
+        <span>▶</span><span id="mainBtnLabel">הפעל ניתוח</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-label blue">🎛 הפעלה ידנית</div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="runAnalysis('investment')" id="manualInvBtn">
+          📊 ניתוח השקעות
+        </button>
+        <button class="btn-secondary" onclick="runAnalysis('general')" id="manualGenBtn">
+          📋 סקירה שבועית
+        </button>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🇮🇱</div>
+        <div class="stat-name">שוק ישראל</div>
+        <div class="stat-val">ת"א 35/125</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🇺🇸</div>
+        <div class="stat-name">שוק USA</div>
+        <div class="stat-val">NASDAQ · S&P</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🤖</div>
+        <div class="stat-name">AI Engine</div>
+        <div class="stat-val">Claude 4</div>
+      </div>
+    </div>
+
+    <div class="card" style="font-size:12px;color:var(--muted);line-height:2;">
+      <div class="card-label" style="color:var(--muted);">ℹ️ על הסוכן</div>
+      <b style="color:#c8deff">לילות ראשון–שישי:</b> ניתוח שוק מלא + לפחות 4 המלצות השקעה ספציפיות עם יעד מחיר וסטופ לוס.<br>
+      <b style="color:#c8deff">מוצאי שבת:</b> סקירה שבועית כללית + תחזית לשבוע הבא.
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div class="pane" id="pane-report">
+    <div id="reportLoading" style="display:none">
+      <div class="loading-wrap">
+        <div class="spinner"></div>
+        <div class="loading-title">מנתח שוק...</div>
+        <div class="loading-sub">סורק חדשות ישראל ו-USA · מחשב מגמות</div>
+        <div class="loading-chips">
+          <div class="chip">⚡ חדשות עולמיות</div>
+          <div class="chip">⚡ שוק ישראל</div>
+          <div class="chip">⚡ שוק USA</div>
+          <div class="chip">⚡ המלצות</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="reportError" style="display:none"></div>
+
+    <div id="reportEmpty" class="empty-state">
+      <div class="empty-icon">📊</div>
+      <div>לחץ "הפעל ניתוח" בלוח הבקרה</div>
+    </div>
+
+    <div id="reportContent" style="display:none">
+      <div class="report-header">
+        <div>
+          <span class="report-badge" id="reportBadge"></span>
+          <span class="report-time" id="reportTime" style="margin-right:8px;"></span>
+        </div>
+        <button class="copy-btn" onclick="copyReport()">📋 העתק</button>
+      </div>
+      <div class="report-body" id="reportBody"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="pane" id="pane-history">
+    <div id="histEmpty" class="empty-state">
+      <div class="empty-icon">📜</div>
+      <div>אין עדיין ניתוחים בהיסטוריה</div>
+    </div>
+    <div id="histList"></div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="pane" id="pane-schedule">
+    <div class="sched-item">
+      <div class="sched-icon">📊</div>
+      <div>
+        <div class="sched-day">ראשון – שישי (לילות פעילים)</div>
+        <div class="sched-time">⏰ 22:00 – 05:00</div>
+        <div class="sched-type">ניתוח השקעות מלא + 4+ המלצות</div>
+      </div>
+    </div>
+    <div class="sched-item">
+      <div class="sched-icon">📋</div>
+      <div>
+        <div class="sched-day">מוצאי שבת (שבת ← ראשון)</div>
+        <div class="sched-time">⏰ 22:00</div>
+        <div class="sched-type">סקירה שבועית כללית + תחזית</div>
+      </div>
+    </div>
+
+    <div class="card card-blue" style="font-size:12px;color:var(--muted);line-height:2.2;margin-top:16px;">
+      <div class="card-label blue">🔧 הגדרות API</div>
+      <div style="margin-bottom:8px;">
+        מפתח Anthropic API נדרש כדי שהסוכן יעבוד.<br>
+        הכנס אותו פה:
+      </div>
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-api..." 
+        style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,0.05);color:var(--text);font-size:13px;font-family:'IBM Plex Mono',monospace;outline:none;"
+        oninput="saveApiKey(this.value)" />
+      <div id="apiStatus" style="margin-top:6px;font-size:11px;"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+let history = JSON.parse(localStorage.getItem('inv_history') || '[]');
+let apiKey = localStorage.getItem('inv_apikey') || '';
+let currentReport = null;
+let isLoading = false;
+let deferredPrompt = null;
+
+// ── Init ──
+window.addEventListener('load', () => {
+  updateClock();
+  setInterval(updateClock, 30000);
+  updateModeLabel();
+  loadApiKey();
+  renderHistory();
+});
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+
+document.getElementById('installBtn')?.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') document.getElementById('installBanner').classList.remove('show');
+  deferredPrompt = null;
+});
+
+function updateClock() {
+  const now = new Date();
+  const day = DAYS[now.getDay()];
+  const time = now.toLocaleTimeString('he-IL', {hour:'2-digit',minute:'2-digit'});
+  const date = now.toLocaleDateString('he-IL', {day:'numeric',month:'numeric'});
+  document.getElementById('headerTime').innerHTML = `<span>${date} · ${day}</span><br>${time}`;
+}
+
+function getMode() {
+  const day = new Date().getDay();
+  return day === 6 ? 'general' : 'investment';
+}
+
+function updateModeLabel() {
+  const mode = getMode();
+  const label = mode === 'investment' ? 'ניתוח השקעות מלא' : 'סקירה שבועית כללית';
+  document.getElementById('currentMode').textContent = label;
+  document.getElementById('mainBtnLabel').textContent = `▶ הפעל ${mode === 'investment' ? 'ניתוח השקעות' : 'סקירה שבועית'}`;
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('pane-' + id).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+function saveApiKey(val) {
+  apiKey = val.trim();
+  localStorage.setItem('inv_apikey', apiKey);
+  const el = document.getElementById('apiStatus');
+  if (apiKey.startsWith('sk-ant')) {
+    el.style.color = 'var(--green)';
+    el.textContent = '✓ מפתח API נשמר';
+  } else if (apiKey.length > 0) {
+    el.style.color = 'var(--red)';
+    el.textContent = '⚠ מפתח לא תקין (צריך להתחיל עם sk-ant)';
+  } else {
+    el.textContent = '';
+  }
+}
+
+function loadApiKey() {
+  const input = document.getElementById('apiKeyInput');
+  if (input && apiKey) { input.value = apiKey; saveApiKey(apiKey); }
+}
+
+function runMain() { runAnalysis(getMode()); }
+
+async function runAnalysis(mode) {
+  if (isLoading) return;
+  if (!apiKey || !apiKey.startsWith('sk-ant')) {
+    switchTab('schedule');
+    alert('נא להכניס מפתח Anthropic API בלשונית "לוח זמנים" תחת הגדרות API');
+    return;
+  }
+  isLoading = true;
+  setButtons(true);
+  switchTab('report');
+  showState('loading');
+
+  const systemPrompt = mode === 'investment' ? SYSTEM_INVEST : SYSTEM_GENERAL;
+  const userMsg = mode === 'investment'
+    ? `בצע ניתוח שוק מקיף לבוקר של ${new Date().toLocaleDateString('he-IL',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}. חפש חדשות עדכניות, נתוני שוק, ומגמות. הכן דוח השקעות מלא עם לפחות 4 המלצות ספציפיות לפלטפורמת Plus500.`
+    : `בצע סקירה שבועית כללית של השוקות הפיננסיים. סכם את השבוע החולף והצג תחזית לשבוע הבא.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'x-api-key': apiKey, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:4000,
+        system: systemPrompt,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        messages:[{role:'user',content:userMsg}]
+      })
+    });
+    if (!res.ok) throw new Error(`שגיאת API: ${res.status}`);
+    const data = await res.json();
+    let text = data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    if (!text) throw new Error('לא התקבל תוכן מהסוכן');
+    currentReport = { text, mode, ts: new Date().toLocaleString('he-IL') };
+    addHistory(currentReport);
+    showReport(currentReport);
+  } catch(e) {
+    showError(e.message);
+  } finally {
+    isLoading = false;
+    setButtons(false);
+  }
+}
+
+function setButtons(loading) {
+  ['mainRunBtn','manualInvBtn','manualGenBtn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = loading;
+  });
+}
+
+function showState(state) {
+  document.getElementById('reportLoading').style.display = state==='loading' ? 'block' : 'none';
+  document.getElementById('reportError').style.display = state==='error' ? 'block' : 'none';
+  document.getElementById('reportEmpty').style.display = state==='empty' ? 'block' : 'none';
+  document.getElementById('reportContent').style.display = state==='report' ? 'block' : 'none';
+}
+
+function showError(msg) {
+  const el = document.getElementById('reportError');
+  el.className = 'error-box';
+  el.innerHTML = `⚠️ שגיאה: ${msg}<br><small style="opacity:.7">בדוק שמפתח ה-API תקין בלשונית "לוח זמנים"</small>`;
+  showState('error');
+}
+
+function showReport({ text, mode, ts }) {
+  const badge = document.getElementById('reportBadge');
+  badge.className = 'report-badge ' + (mode==='investment' ? 'badge-invest' : 'badge-general');
+  badge.textContent = mode === 'investment' ? '📊 ניתוח השקעות' : '📋 סקירה שבועית';
+  document.getElementById('reportTime').textContent = ts;
+  document.getElementById('reportBody').innerHTML = md2html(text);
+  showState('report');
+}
+
+function md2html(md) {
+  return md
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`)
+    .replace(/^(?!<[hul]).+$/gm, m => m.trim() ? `<p>${m}</p>` : '')
+    .replace(/---/g, '<hr>');
+}
+
+function copyReport() {
+  if (currentReport) {
+    navigator.clipboard.writeText(currentReport.text).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = '✓ הועתק!';
+      setTimeout(() => btn.textContent = '📋 העתק', 2000);
+    });
+  }
+}
+
+function addHistory(item) {
+  history.unshift(item);
+  if (history.length > 20) history = history.slice(0, 20);
+  localStorage.setItem('inv_history', JSON.stringify(history));
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('histList');
+  const empty = document.getElementById('histEmpty');
+  if (!history.length) { empty.style.display='block'; list.innerHTML=''; return; }
+  empty.style.display = 'none';
+  list.innerHTML = history.map((h,i) => `
+    <div class="hist-item" onclick="loadHistItem(${i})">
+      <div class="hist-top">
+        <span class="hist-type" style="color:${h.mode==='investment'?'var(--gold)':'var(--green)'}">
+          ${h.mode==='investment'?'📊 ניתוח השקעות':'📋 סקירה שבועית'}
+        </span>
+        <span class="hist-ts">${h.ts}</span>
+      </div>
+      <div class="hist-preview">${h.text.replace(/<[^>]+>/g,'').slice(0,120)}...</div>
+    </div>`).join('');
+}
+
+function loadHistItem(i) {
+  currentReport = history[i];
+  showReport(currentReport);
+  switchTab('report');
+}
+
+// ── Prompts ──
+const SYSTEM_INVEST = `אתה סוכן השקעות מקצועי ומנוסה. תפקידך לנתח את השוק הפיננסי הישראלי והאמריקאי ולהכין דוח בוקר מקיף למשקיע פרטי שמשתמש בפלטפורמת Plus500.
+
+מבנה הדוח הנדרש:
+
+## 🌍 סקירת שוקות עולמיים
+- מצב שוקות אמריקה (נאסד"ק, S&P500, דאו ג'ונס)
+- מצב שוק ישראל (ת"א 125, ת"א 35)
+- מגמות גלובליות מרכזיות
+
+## 📰 חדשות ואירועים משמעותיים
+- 5-7 חדשות מרכזיות שמשפיעות על השוק
+- כולל ישראל ו-USA
+- ציין את ההשפעה הצפויה על כל נייר/מגזר
+
+## 📊 נתונים וסטטיסטיקה
+- תנועות מחיר בולטות (%)
+- נפחי מסחר חריגים
+- מדדי פחד/תאוות בצע (VIX וכו')
+
+## 💡 המלצות השקעה - לפחות 4 אופציות
+לכל המלצה:
+- שם הנייר/מכשיר + סימבול
+- מחיר נוכחי / רמת כניסה מוצעת
+- יעד מחיר (Target)
+- סטופ לוס מומלץ
+- אופק זמן (יומי/שבועי/חודשי)
+- נימוק מפורט (טכני + פונדמנטלי)
+- רמת סיכון: 🟢נמוך / 🟡בינוני / 🔴גבוה
+
+## ⚠️ סיכונים ואזהרות
+- גורמי סיכון להיום
+- לוח זמנים: דיווחים, נאומים, נתונים כלכליים
+
+## 📋 סיכום להחלטה מהירה
+3-4 משפטים: המלצה ראשית לתחילת יום המסחר
+
+כתוב בעברית. היה ספציפי עם מספרים ונתונים. כלול מניות, אג"ח, קרנות, ETF, סחורות, מטבעות. התאם לפלטפורמת Plus500 שמאפשרת CFD.`;
+
+const SYSTEM_GENERAL = `אתה אנליסט שוק פיננסי מקצועי. הכן סקירה כללית של השבוע החולף בשוקות הפיננסיים.
+
+## 📅 סיכום שבועי - שוק ישראל ועולם
+
+### ביצועי מדדים מרכזיים השבוע
+- ת"א 35, ת"א 125
+- S&P500, נאסד"ק, דאו ג'ונס
+- יורו, דולר, שקל
+
+### 🏆 מנצחי ומפסידי השבוע
+- 5 מניות/נכסים שעלו הכי הרבה
+- 5 מניות/נכסים שירדו הכי הרבה
+
+### 📰 אירועים מרכזיים שעיצבו את השבוע
+
+### 🔮 מבט לשבוע הבא
+- אירועים כלכליים חשובים
+- דיווחים רבעוניים צפויים
+- ריביות ונתונים מאקרו
+
+### 💭 תחזית כללית לשבוע הבא
+מגמה צפויה + גורמי אי-ודאות
+
+כתוב בעברית, מקצועי וספציפי.`;
+
+// ── Service Worker ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
